@@ -1,0 +1,51 @@
+//Trabajo tarea 3
+
+//lo primero que debemos hacer es crear un archivo nano
+nano tarea3.py
+//luego de hacer esto se hace la importanción
+se debe importar SparkSession desde from pyspark.sql, funtions as f
+//este codigo es para poder crear la sesion de spark, 
+//la parte de funciones sirve para poder cargar todas las funciones de spark y se usa el f para que se pueda escribir el código de manera mas corta
+se debe inicializar toda la sesion spark = SparkSession.builder.appName('Tarea3').getOrCreate()
+//con esta línea de código lo que hacemos es inicar la sesion que acabamos de crear con nano para usar el DataFrame, sino la utilizamos no podremos realizar todas las funciones requeridas
+ahora se debe definir la ruta de nuestro archivo file_path = 'hdfs://localhost:9000/Tarea3/rows.csv'
+//con esa linea lo que hacemos es definir la ruta del HDFS, indicando que esta en una ruta accesible por el localhost en el puerto 9000
+despues de esto se debe leer el archivo df = spark.read.format('csv').option('header','true').option('inferShema','true').load(file_path)
+//esta linea indica que se leera el archivo CSV, en donde la primera fila contiene los nombres de la columna es decir la cabecera
+<proseguimos con la impresion del archivo df.printSchema()
+//esta liena de codigo lo que hace es mostrar en consola los nombres y tipos del DataFrame exactos
+despues realizamos la limpieza de los datos df_clean = df.dropna()
+//esta linea de codigo lo que hace es eliminar todas las filas que contienen valores nulos en cualquiera de las columnas del DataFrame
+despues debemos eliminar los duplicados df_clean =df_clean.dropDuplicates()
+//esta linea de codigo lo que hace es eliminar las filas que estan repetidas y que son identicas en cada columna, es decir solo vamos a conservar una copia unica de cada fila duplicada
+realizamos la transformacion de los datos dias =df_clean.filter(F.col('VALOR')>5000).select('VALOR', 'VIGENCIASDE','VIGENCIASHASTA')
+//esta linea sirve para filtrar los registros donde la columna valor es mayor a 5000 y se seleciona las columnas mencionadas descartando las otras
+ahora lo que debemos hacer es mostrar las primeras lineas del Dataframe que tenemos df.show()
+//con esto lo que hacemos es mostrar el datafarme, es decir, las primeras 20 filas de este
+luego hacemos las operaciones basicas df.summary().show()
+//esta linea de codigo muestra estadisticas resumidas solo para las columnas númericas, cuenta las filas, la media, desviación estándar, los minimos, etc.
+//lo que permite dectetar los valores atipicos o errores que posea el dataframe
+realizamos una consulta print("Dias que tengan un valor mayor a 500/n")
+//esta linea imprime en pantalla el texto Dias que tengan un valor mayor a 500:
+dias=df.filter(F.col('Valor)>5000).select('VALOR','VIGENCIADESDE','VIGENCIASHASTA')
+//esta linea sirve para filtrar todos los datos que tengan un valor mayor a 500 tomando estas tres columnas como valor
+dias.show()
+//muestra el resultado de esta consulta
+ahora seguimos ordenando las filas pero en un orden desendente print("orden de mayor a menor/n")
+//esta liena de cogido sirve para mostrar un mensaje en pantalla informativo que dice el orden de mayor a menor:
+sorted_df =df.sort(F.col("VALOR".desc())
+//esta linea de codigo sirve para ordenar el DataFrame de maner descendente en la columna valor
+sorted_df.show()
+//esto sirve para mostrar el resulatdo de dicha consulta
+agregamos export SPARK_HOME=/opt/spark
+//esta linea de codigo sirve para definir una variable de entorno la cual se llama SPARK_HOME explicando donde esta la ruta de esto
+export PATH=$SPARK_HOME/bin:$SPARK_HOME/sbin.$PATH
+//esta linea de codigo sirve para añadir las carpetas bin y sbin al sistema, lo que permitira ejecutar algunos comandos sin la necesidad de escribir la ruta completa
+export PYTHONPATH=$SPARK_HOME/python:$SPARK_HOME/python/lib/py4j-0.10.9.7-src.zip:$PYTHONPATH
+//esta linea de codigo sirve para decrile a python donde debe buscar los modulos externos, en donde se permite que python controle los procesos java spark
+por ultimo ejecutamos spark-submit tarea3.py
+// esta linea de comando sirve para ejecutar todo lo anterior 
+por ultimo guardamos los resultados obtenidos dias.write.mode('overwrite').csv('hdfs://localohost:9000/Tarea3/resultados_mayor5000', header=TRUE)
+//esta linea de codigo se usa para guardar los datos procesados y poder utilizarlos despues.
+ahora cerramos sesión spark.stop()
+//esta linea lo que hace es cerrar la sesión de spark liberando los recursos de la máquina
